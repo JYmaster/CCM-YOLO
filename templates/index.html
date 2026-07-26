@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PV Vision | 光伏智能检测</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #f2f2f7; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.4); border-radius: 24px; }
+        .btn-blue { background: #0071e3; transition: all 0.3s ease; }
+        .btn-blue:hover { background: #0077ed; transform: scale(1.01); }
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-900">
+
+    <nav class="fixed top-0 w-full px-10 py-4 flex justify-between items-center z-50 bg-white/50 backdrop-blur-md border-b border-gray-200">
+        <div class="flex items-center space-x-2">
+            <div class="bg-blue-600 p-1.5 rounded-lg shadow-lg shadow-blue-500/30">
+                <i class="fas fa-solar-panel text-white text-sm"></i>
+            </div>
+            <span class="text-lg font-bold tracking-tight">PV Vision</span>
+        </div>
+        <div class="flex items-center space-x-6 text-sm font-medium text-slate-500">
+            <span>{{ user.username }} ({{ user.staff_id }})</span>
+            <span class="hover:text-blue-600 cursor-pointer transition">检测记录</span>
+            <a href="/logout" class="bg-gray-100 px-4 py-2 rounded-full hover:bg-red-50 hover:text-red-600 transition">退出</a>
+        </div>
+    </nav>
+
+    <div class="container mx-auto pt-24 pb-10 px-6">
+        <div class="grid grid-cols-12 gap-8">
+
+            <div class="col-span-12 lg:col-span-4 space-y-6">
+                <div class="glass p-8 shadow-xl shadow-slate-200/50">
+                    <h2 class="text-2xl font-bold mb-1">开始检测</h2>
+                    <p class="text-slate-400 text-sm mb-8 tracking-tight">请上传分析的光伏组件图片或视频</p>
+
+                    <form action="/detect" method="POST" enctype="multipart/form-data" class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest ml-1">场景选择</label>
+                            <div class="grid grid-cols-2 gap-1 p-1 bg-gray-200/50 rounded-xl">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="scene" value="scene_A" class="hidden peer" checked>
+                                    <div class="py-2.5 text-center rounded-lg text-sm font-bold text-slate-500 peer-checked:bg-white peer-checked:text-blue-600 peer-checked:shadow-sm transition">外观巡检</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="scene" value="scene_B" class="hidden peer">
+                                    <div class="py-2.5 text-center rounded-lg text-sm font-bold text-slate-500 peer-checked:bg-white peer-checked:text-blue-600 peer-checked:shadow-sm transition">缺陷分类</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="relative border-2 border-dashed border-gray-200 rounded-3xl p-10 text-center hover:bg-blue-50/50 transition cursor-pointer group">
+                            <input type="file" name="file" class="absolute inset-0 opacity-0 cursor-pointer" id="file" onchange="updateLabel()">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">
+                                <i class="fas fa-plus text-blue-600"></i>
+                            </div>
+                            <p class="text-sm font-bold text-slate-700" id="file-name">选择或拖入媒体文件</p>
+                            <p class="text-[11px] text-slate-400 mt-2">支持 JPG, PNG, MP4</p>
+                        </div>
+
+                        <button type="submit" class="w-full btn-blue py-4 rounded-2xl font-bold text-white shadow-lg shadow-blue-500/20">
+                            立即分析
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass p-5 flex justify-between items-center shadow-md">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></div>
+                        <span class="text-sm font-bold text-slate-600">模型 A/B 已就绪</span>
+                    </div>
+                    <i class="fas fa-microchip text-slate-200"></i>
+                </div>
+            </div>
+
+            <div class="col-span-12 lg:col-span-8">
+                <div class="glass min-h-[640px] flex flex-col shadow-2xl overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">预览检测结果</span>
+                        <div class="flex space-x-1.5">
+                            <div class="w-2.5 h-2.5 rounded-full bg-red-400/30"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/30"></div>
+                            <div class="w-2.5 h-2.5 rounded-full bg-green-400/30"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 flex items-center justify-center p-8 bg-gray-50/30">
+                        {% if result_image %}
+                            <img src="{{ url_for('static', filename='results/' + result_image) }}" class="rounded-2xl shadow-2xl max-w-full max-h-[500px]">
+                        {% else %}
+                            <div class="text-center">
+                                <i class="fas fa-mountain text-8xl text-gray-100 mb-6"></i>
+                                <p class="text-lg font-bold text-gray-300">等待分析任务...</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateLabel() {
+            const fileInput = document.getElementById('file');
+            const label = document.getElementById('file-name');
+            if (fileInput.files.length > 0) label.innerText = fileInput.files[0].name;
+        }
+    </script>
+</body>
+</html>

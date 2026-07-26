@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>验证 | PV Vision</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); font-family: -apple-system, sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border-radius: 32px; }
+        .input-apple { background: #f4f4f7; border: none; transition: 0.2s; }
+        .input-apple:focus { background: white; ring: 2px #0071e3; outline: none; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-6">
+    <div class="glass w-full max-w-[400px] p-10 shadow-2xl">
+        <div class="text-center mb-10">
+            <div class="w-14 h-14 bg-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-blue-500/40">
+                <i class="fas fa-solar-panel text-white text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-800">登入 PV Vision</h2>
+        </div>
+
+        <div class="flex mb-8 p-1 bg-gray-200/50 rounded-xl text-sm font-bold">
+            <button onclick="toggle(1)" id="t1" class="flex-1 py-2 rounded-lg bg-white shadow-sm text-blue-600">登录</button>
+            <button onclick="toggle(2)" id="t2" class="flex-1 py-2 rounded-lg text-slate-400">注册</button>
+        </div>
+
+        <form id="f1" action="/login" method="POST" class="space-y-4">
+            <input type="text" name="staff_id" placeholder="工号" class="input-apple w-full p-4 rounded-2xl text-sm" required>
+            <input type="password" name="password" placeholder="密码" class="input-apple w-full p-4 rounded-2xl text-sm" required>
+            <button class="w-full bg-[#0071e3] text-white py-4 rounded-2xl font-bold shadow-lg shadow-blue-500/20 active:scale-95 transition">进入</button>
+        </form>
+
+        <form id="f2" action="/register" method="POST" class="space-y-4 hidden text-left">
+            <input type="text" name="username" placeholder="姓名" class="input-apple w-full p-3.5 rounded-2xl text-sm" required>
+            <input type="text" name="staff_id" placeholder="工号" class="input-apple w-full p-3.5 rounded-2xl text-sm" required>
+            <select name="department" class="input-apple w-full p-3.5 rounded-2xl text-sm appearance-none" required>
+                <option value="研发部">研发部</option>
+                <option value="质检部">质检部</option>
+                <option value="生产部">生产部</option>
+            </select>
+            <input type="password" name="password" placeholder="设置密码" class="input-apple w-full p-3.5 rounded-2xl text-sm" required>
+            <button class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold active:scale-95 transition">创建个人档案</button>
+        </form>
+
+        {% with messages = get_flashed_messages() %}{% if messages %}
+            <p class="text-red-500 text-[10px] mt-4 text-center font-bold uppercase tracking-widest">{{ messages[0] }}</p>
+        {% endif %}{% endwith %}
+    </div>
+
+    <script>
+        function toggle(n){
+            const f1 = document.getElementById('f1'), f2 = document.getElementById('f2');
+            const t1 = document.getElementById('t1'), t2 = document.getElementById('t2');
+            f1.classList.toggle('hidden', n==2); f2.classList.toggle('hidden', n==1);
+            t1.className = n==1 ? 'flex-1 py-2 rounded-lg bg-white shadow-sm text-blue-600' : 'flex-1 py-2 rounded-lg text-slate-400';
+            t2.className = n==2 ? 'flex-1 py-2 rounded-lg bg-white shadow-sm text-blue-600' : 'flex-1 py-2 rounded-lg text-slate-400';
+        }
+    </script>
+</body>
+</html>
