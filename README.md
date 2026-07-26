@@ -1,3 +1,49 @@
+# CCM-YOLO
+
+> **CCM-YOLO is a lightweight photovoltaic-panel defect detector proposed in our paper, _PV Defect Detection Network Equipped with Novel Decoupled Downsampling, Mixed Attention and Heterogeneous Convolution Modules_.** It is built on YOLOv8s and designed for practical visible-light inspection of photovoltaic modules.
+
+## Overview
+
+Most PV-defect detectors rely on electroluminescence or infrared imagery, which can require specialized and costly equipment. CCM-YOLO instead targets visible-light RGB images, providing a practical approach for large-scale inspection while balancing detection accuracy and deployment efficiency.
+
+## Key contributions
+
+- **DCDown** — a spatial-channel decoupled downsampling module that combines adaptive channel modeling with depthwise spatial downsampling to reduce computation while preserving useful features.
+- **CSPMLCA** — a C2f-based feature-extraction module with Mixed Local Channel Attention (MLCA), improving feature representation in complex backgrounds with minimal overhead.
+- **CSPHet** — a lightweight CSP feature-extraction module based on heterogeneous convolution (HetConv), reducing parameter count while retaining effective information flow and feature reuse.
+
+## Experimental results
+
+Experiments use a public visible-light PV-defect dataset containing **1,109 images** and five defect classes: broken panels, hot spots, black/gray borders, scratches, and no-electricity regions. CCM-YOLO is evaluated with 640×640 inputs.
+
+| Model | mAP@0.5 | Precision | Recall | Weight | Parameters | GFLOPs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| YOLOv8s | 94.46% | 92.89% | 90.90% | 22.5 MB | 11.14 M | 27.2 |
+| **CCM-YOLO** | **95.19%** | **93.19%** | **92.11%** | **17.6 MB** | **8.63 M** | **24.8** |
+
+Compared with YOLOv8s, CCM-YOLO improves mAP@0.5 by **0.73 percentage points**, precision by **0.30 percentage points**, and recall by **1.21 percentage points**, while reducing model size by **21.8%** and parameters by **22.5%**.
+
+## Code and model configuration
+
+The CCM-YOLO architecture is defined in [`ultralytics/cfg/models/v8/CCM-YOLO.yaml`](ultralytics/cfg/models/v8/CCM-YOLO.yaml). The project extends the Ultralytics implementation with the proposed modules, including `DCDown`, `CSPMLCA`, and `CSPHet`.
+
+> The dataset and trained weights are not included in this repository. Please contact the authors for dataset availability as described in the manuscript.
+
+## Citation
+
+If you use this code, please cite the associated manuscript:
+
+```text
+Ling Zhu, Jianyu Cheng, Guangyu Liu.
+PV Defect Detection Network Equipped with Novel Decoupled Downsampling,
+Mixed Attention and Heterogeneous Convolution Modules.
+```
+
+---
+
+## Upstream Ultralytics documentation
+
+The remainder of this README is retained from the upstream Ultralytics repository for installation and general usage reference.
 <div align="center">
   <p>
     <a href="https://github.com/ultralytics/assets/releases/tag/v8.2.0" target="_blank">
